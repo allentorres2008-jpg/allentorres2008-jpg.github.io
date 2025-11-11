@@ -1,0 +1,415 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Allen y Fernanda </title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #fce4ec;
+      overflow: hidden;
+    }
+    .screen {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .active {
+      display: flex;
+    }
+    .password-screen {
+      flex-direction: column;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .key {
+      background-color: #e40a57;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+      color: white;
+    }
+    .key:hover {
+      background-color: #f48fb1;
+    }
+    .input-display {
+      font-size: 24px;
+      margin-top: 20px;
+      letter-spacing: 8px;
+    }
+    .notepad {
+      background-color: #fff0f6;
+      border: 3px solid #f8bbd0;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: left;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      line-height: 1.6;
+      position: relative;
+      z-index: 2;
+    }
+    .notepad h3 {
+      margin-top: 0;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .book-container {
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+      width: 100%;
+    }
+    .book {
+      width: 600px;
+      height: 500px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+      transform-style: preserve-3d;
+    }
+    .page {
+      width: 100%;
+      height: 500px;
+      background-color: #fff0f6;
+      border: 3px solid #f8bbd0;
+      padding: 30px;
+      border-radius: 10px;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      line-height: 1.6;
+      overflow-y: auto;
+      position: absolute;
+      z-index: 2;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .page h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+    .page h4 {
+      text-align: center;
+      margin: 15px 0;
+    }
+    .page p {
+      text-align: center;
+      margin: 15px 0;
+    }
+    .navigation {
+      position: absolute;
+      bottom: 40px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      z-index: 10;
+    }
+    .nav-btn {
+      background-color: #e40a57;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover {
+      background-color: #f48fb1;
+    }
+    .nav-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .page-counter {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #e40a57;
+      font-weight: bold;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<div id="passwordScreen" class="screen password-screen active">
+  <h2>🔒 Enter password</h2>
+  <div class="input-display" id="inputDisplay">••••</div>
+  <div class="keypad">
+    <button class="key" onclick="enterDigit('1')">1</button>
+    <button class="key" onclick="enterDigit('2')">2</button>
+    <button class="key" onclick="enterDigit('3')">3</button>
+    <button class="key" onclick="enterDigit('4')">4</button>
+    <button class="key" onclick="enterDigit('5')">5</button>
+    <button class="key" onclick="enterDigit('6')">6</button>
+    <button class="key" onclick="enterDigit('7')">7</button>
+    <button class="key" onclick="enterDigit('8')">8</button>
+    <button class="key" onclick="enterDigit('9')">9</button>
+    <div></div>
+    <button class="key" onclick="enterDigit('0')">0</button>
+    <div></div>
+  </div>
+</div>
+
+<audio id="bgMusic" autoplay loop>
+  <source src="La Promenade - Alexander Motovilov.mp3" type="audio/mpeg">
+  Tu navegador no soporta audio HTML5.
+</audio>
+
+<div id="notepadScreen" class="screen">
+  <canvas id="fireworks"></canvas>
+  <div class="book-container">
+    <div class="book" id="book">
+      <!-- PÁGINA 1 -->
+  <div class="page" id="page1">
+  <img src="imagen.jpg" alt="Decoración" style="position: absolute; bottom: 20px; right: 20px; width: 120px; height: 120px; border-radius: 15px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+  <img src="imagen5.jpeg" alt="Imagen 5" style="position: absolute; bottom: 20px; left: 20px; width: 120px; height: 120px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+    <h3>📅 11 Noviembre 2025</h3>
+        <h4>💌 Mi Querida, Fernanda Berenice Ortiz Nenger💌 </h4>
+        <p>
+          Hoy cumplimos nuestros segundo mes. Antes de todo quiero que sepas lo feliz que soy por tenerte en mi vida. Desde que llegaste, todo cambió para mejor.
+          Me haces sentir de una manera única y especial,ya que es estos meses que te voy conociendo, me haz acompañado y apoyado de una forma que nunca antes había sentido.
+          ME ENCANTA ESAS FUERZAS LEONAS 🦁, ya que esa es la manera de no rendirme ante cualquier obstáculo que se me presente y además, porque con eso me recuerda a ti y que debo ser mejor cada día como persona.
+          
+        </p>
+        <p>
+          💕💕💕A y F💕💕
+
+        </p>
+      </div>
+
+      <!-- PÁGINA 2 -->
+      <div class="page" id="page2" style="display: none;">
+        <!-- Imágenes en las esquinas inferiores de la página 2 -->
+  <img src="imagen3.png" alt="Imagen 3" style="position: absolute; bottom: 20px; left: 20px; width: 120px; height: 120px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+  <img src="imagen4.jpg" alt="Imagen 4" style="position: absolute; bottom: 20px; right: 20px; width: 120px; height: 120px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+        <h3> Tu graduación🤗</h3>
+        <h4>💕 Continuación</h4>
+        <p>
+          No sabes cómo sentí al verte graduarte. Me senti tan orgulloso y a la vez triste por no acompañarte en tu día mas importante. Pero sé que estuviste rodeada de personas que te quieren y aprecian mucho.🎓💖 Mi amor, eres una mujer muy inteligente y capaz de lograr todo lo que te propongas. Estoy seguro que este es solo el comienzo de muchos logros y éxitos que vendrán en tu vida, y quiero acompañarte en cada paso del camino, hasta donde Dios nos permita llegar juntos.
+          Yo no busco ser tu prioridad. Tus prioridades tiene que ser tus sueños, tus metas, tu familia y principal tu paz mental, yo solo quiero ser la compañia con que quiera compartir todo eso.
+        </p>
+
+      </div>
+
+      <!-- PÁGINA 3 -->
+      <div class="page" id="page3" style="display: none;">
+        <!-- Imágenes en las esquinas inferiores -->
+  <img src="imagen1.png" alt="Imagen 1" style="position: absolute; bottom: 20px; left: 20px; width: 120px; height: 120px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+  <img src="imagen2.png" alt="Imagen 2" style="position: absolute; bottom: 20px; right: 20px; width: 120px; height: 120px; border-radius: 14px; object-fit: cover; box-shadow: 0 4px 12px #e40a5740;" />
+        <h3>❤️ Gracias</h3>
+        <h4>🌹🌹🌹A y F🌹🌹🌹 </h4>
+        <p>
+          Yo sigo agradeciendo a Dios y la virgen por darno esa opotunidad de encontrarnos, conocernos, y ahora tener la dicha de que seas mi novia.💖
+        </p>
+        <p>
+          Gracias, mi amor, por ser ese Angelito que me guía en todo momento. A pesar que no te vea todos y estemos lejos, siento tu presencia y apoyo incondicional en cada paso que doy.
+        </p>
+        <p style="text-align: center; font-size: 24px; margin-top: 30px;">
+          ♡ Te Quieroooooooo muchooooooo Ferbe(Mi amor) ♡
+        </p>
+      </div>
+        <!-- PÁGINA 4: VIDEO -->
+        <div class="page" id="page4" style="display: none; justify-content: center; align-items: center;">
+          <h3>🎬 Video Especial</h3>
+          <div style="display: flex; justify-content: center; align-items: center; height: 80%;">
+            <video controls style="width: 90vw; height: 60vh; max-width: 900px; max-height: 500px; border-radius: 15px; box-shadow: 0 4px 16px #e40a5740; background: #fff; display: block; margin: 0 auto;">
+              <source src="WhatsApp Video 2025-11-10 at 9.00.29 PM.mp4" type="video/mp4">
+              Tu navegador no soporta el video.
+            </video>
+          </div>
+        </div>
+          <!-- PÁGINA 5: Imagen6 tamaño completo -->
+          <div class="page" id="page5" style="display: none; padding: 5px; overflow: hidden; background: none; border: none;">
+            <img src="imagen6.jpg" alt="Imagen especial" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />
+          </div>
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="previousPage()">← Anterior</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextPage()">Siguiente →</button>
+      </div>
+  <div class="page-counter" id="pageCounter">Página 1 de 5</div>
+  </div>
+</div>
+
+<script>
+  const correctPassword = '2129';
+  let input = '';
+  let currentPage = 1;
+
+  function enterDigit(digit) {
+    if (input.length < 4) {
+      input += digit;
+    }
+    const display = document.getElementById('inputDisplay');
+    display.textContent = input.padEnd(4, '•');
+    if (input.length === 4) {
+      if (input === correctPassword) {
+        document.getElementById('passwordScreen').classList.remove('active');
+        document.getElementById('notepadScreen').classList.add('active');
+        // Reproducir la música
+        const music = document.getElementById('bgMusic');
+        music.play().catch(err => console.log('Error reproduciendo música:', err));
+        setTimeout(startFireworks, 500); // empieza un poco después de mostrar la carta
+      } else {
+        alert('Contraseña incorrecta, intenta de nuevo');
+        input = '';
+        display.textContent = '••••';
+      }
+    }
+  }
+
+  // Funciones para navegar entre páginas
+  function showPage(pageNumber) {
+    if (pageNumber < 1 || pageNumber > 5) return;
+
+    // Ocultar todas las páginas
+    document.getElementById('page1').style.display = 'none';
+    document.getElementById('page2').style.display = 'none';
+    document.getElementById('page3').style.display = 'none';
+    document.getElementById('page4').style.display = 'none';
+    document.getElementById('page5').style.display = 'none';
+
+    // Mostrar la página actual
+    document.getElementById('page' + pageNumber).style.display = 'block';
+
+    // Actualizar contador
+    document.getElementById('pageCounter').textContent = 'Página ' + pageNumber + ' de 5';
+
+    // Actualizar botones
+    document.getElementById('prevBtn').disabled = pageNumber === 1;
+    document.getElementById('nextBtn').disabled = pageNumber === 5;
+
+    currentPage = pageNumber;
+  }
+
+
+  function nextPage() {
+      if (currentPage < 5) {
+        showPage(currentPage + 1);
+      }
+  }
+
+  function previousPage() {
+    if (currentPage > 1) {
+      showPage(currentPage - 1);
+    }
+  }
+
+  // Inicializar la primera página
+      document.addEventListener('DOMContentLoaded', function() {
+        showPage(1);
+        // Pausar música cuando el video se reproduce
+        const video = document.querySelector('#page4 video');
+        const music = document.getElementById('bgMusic');
+        if (video && music) {
+          video.addEventListener('play', function() {
+            music.pause();
+          });
+          video.addEventListener('pause', function() {
+            // Si quieres que la música siga cuando se pausa el video, descomenta la siguiente línea:
+            // music.play();
+          });
+        }
+      });
+
+  // 🎆 Fuegos artificiales
+  function startFireworks() {
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createFirework() {
+      const colors = ['#ff4081', '#ff1744', '#ffea00', '#00e5ff', '#76ff03', '#ff9100'];
+      const x = random(100, canvas.width - 100);
+      const y = random(100, canvas.height / 2);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 80; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          angle: random(0, Math.PI * 2),
+          speed: random(1, 5),
+          radius: random(1, 3),
+          life: 100,
+          color: color
+        });
+      }
+    }
+
+    function updateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed + 0.5; // caída ligera
+        p.life--;
+        p.speed *= 0.98;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+    }
+
+    function loop() {
+      if (Math.random() < 0.08) createFirework();
+      updateParticles();
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+  }
+
+
+
+
+
+</script>
+
+</body>
+</html>
